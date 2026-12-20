@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="UnitFlow M-Proto for Codex">
+  <defs>
+    <linearGradient id="uf-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111317"/>
+      <stop offset="100%" stop-color="#1F242D"/>
+    </linearGradient>
+    <linearGradient id="uf-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10A37F"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#uf-bg)" stroke="url(#uf-ring)" stroke-width="5"/>
+  <path d="M40 42 V72 C40 84 49 90 64 90 C79 90 88 84 88 72 V42" fill="none" stroke="#F3F4F6" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="40" cy="42" r="6" fill="#10A37F"/>
+  <circle cx="88" cy="42" r="6" fill="#34D399"/>
+  <path d="M54 64 L62 72 L77 54" fill="none" stroke="#34D399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "uf": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/bin/launch-mcp-unitflow.mjs"
+      ],
+      "env": {
+        "UNITFLOW_MPROTO_UI_THEME": "codex"
+      }
+    }
+  }
+}

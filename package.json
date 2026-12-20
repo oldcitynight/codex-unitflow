@@ -1,0 +1,44 @@
+{
+  "name": "codex-unitflow",
+  "version": "0.1.0-rc2",
+  "description": "Self-contained Level-2 UnitFlow M-Proto client plugin for OpenAI Codex CLI & Desktop across 10 long-span version slots (0.1.0-rc10..rc19)",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "os": [
+    "linux",
+    "win32",
+    "darwin"
+  ],
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "keywords": [
+    "unitflow",
+    "codex",
+    "openai",
+    "mcp",
+    "plugin",
+    "sandbox",
+    "workflow",
+    "audit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oldcitynight/codex-unitflow.git"
+  },
+  "homepage": "https://github.com/oldcitynight/codex-unitflow#readme",
+  "bugs": {
+    "url": "https://github.com/oldcitynight/codex-unitflow/issues"
+  },
+  "peerDependencies": {
+    "unitflow-core": "^0.1.0-rc1",
+    "mcp-unitflow": "^0.1.0-rc1"
+  },
+  "scripts": {
+    "build": "node scripts/build-bundle.mjs",
+    "check:bundle": "node scripts/build-bundle.mjs --check",
+    "pack:line": "node scripts/pack-line.mjs --all",
+    "check:line": "node scripts/pack-line.mjs --all --check",
+    "test": "node scripts/pack-line.mjs --all && node scripts/pack-line.mjs --all --check && node scripts/verify-cluster.mjs"
+  }
+}

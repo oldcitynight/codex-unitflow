@@ -1,0 +1,379 @@
+[
+  {
+    "slot": 0,
+    "packageVersion": "0.1.0-rc20",
+    "lineId": "codex-0.170-0.180",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.170.0 <0.181.0",
+    "minimum": "0.170.0",
+    "verified": "0.179.0",
+    "era": "namespace-multi-env",
+    "mcpProtocolVersions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-11-25",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": true,
+      "multiEnvSameNameMcp": true,
+      "optionalStartupGraceMs": true,
+      "scopedMcpIdentifiers": true,
+      "codexPluginDir": true,
+      "portableRootPluginJson": true,
+      "dotMcpJson": true,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": true,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": true,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.170.0-0.180.x (verified live on @openai/codex@0.179.0): Responses API namespace mcp__unitflow_mproto, multi-env MCP, full .codex-plugin + portable plugin.json + config.toml."
+  },
+  {
+    "slot": 1,
+    "packageVersion": "0.1.0-rc21",
+    "lineId": "codex-0.160-0.169",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.160.0 <0.170.0",
+    "minimum": "0.160.0",
+    "verified": "0.169.1",
+    "era": "subagent-mcp-handoff",
+    "mcpProtocolVersions": [
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-11-25",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": true,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": true,
+      "scopedMcpIdentifiers": true,
+      "codexPluginDir": true,
+      "portableRootPluginJson": true,
+      "dotMcpJson": true,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": true,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": true,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.160.0-0.169.1: persistent subagent MCP environment handoffs, full .codex-plugin + mcp_optional_startup_grace_ms."
+  },
+  {
+    "slot": 2,
+    "packageVersion": "0.1.0-rc22",
+    "lineId": "codex-0.150-0.159",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.150.0 <0.160.0",
+    "minimum": "0.150.0",
+    "verified": "0.159.3",
+    "era": "configurable-grace-period",
+    "mcpProtocolVersions": [
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-06-18",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": true,
+      "scopedMcpIdentifiers": true,
+      "codexPluginDir": true,
+      "portableRootPluginJson": true,
+      "dotMcpJson": true,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": true,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": true,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.150.0-0.159.3: configurable mcp_optional_startup_grace_ms (0.151+), scoped MCP identifiers (:@/.), .codex-plugin/plugin.json + .mcp.json."
+  },
+  {
+    "slot": 3,
+    "packageVersion": "0.1.0-rc23",
+    "lineId": "codex-0.140-0.149",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.140.0 <0.150.0",
+    "minimum": "0.140.0",
+    "verified": "0.149.1",
+    "era": "shared-startup-grace",
+    "mcpProtocolVersions": [
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-06-18",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": true,
+      "portableRootPluginJson": false,
+      "dotMcpJson": true,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": true,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": true,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.140.0-0.149.1: hardcoded 1s shared startup grace (0.147); omits mcp_optional_startup_grace_ms from config.toml.example to avoid strict unknown-key rejection."
+  },
+  {
+    "slot": 4,
+    "packageVersion": "0.1.0-rc24",
+    "lineId": "codex-0.130-0.139",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.130.0 <0.140.0",
+    "minimum": "0.130.0",
+    "verified": "0.139.0",
+    "era": "streamable-http-and-filters",
+    "mcpProtocolVersions": [
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-06-18",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": true,
+      "portableRootPluginJson": false,
+      "dotMcpJson": true,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": true,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": true,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.130.0-0.139.0: Streamable HTTP url + bearer_token_env_var, enabled_tools/disabled_tools filters, startup_timeout_sec & tool_timeout_sec."
+  },
+  {
+    "slot": 5,
+    "packageVersion": "0.1.0-rc25",
+    "lineId": "codex-0.120-0.129",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.120.0 <0.130.0",
+    "minimum": "0.120.0",
+    "verified": "0.129.0",
+    "era": "resilient-mcp-process",
+    "mcpProtocolVersions": [
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-06-18",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": false,
+      "portableRootPluginJson": false,
+      "dotMcpJson": true,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": true,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": false,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.120.0-0.129.0: graceful dead-child MCP isolation, config.toml [mcp_servers.*] with startup_timeout_sec & tool_timeout_sec, AGENTS.md."
+  },
+  {
+    "slot": 6,
+    "packageVersion": "0.1.0-rc26",
+    "lineId": "codex-0.110-0.119",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.110.0 <0.120.0",
+    "minimum": "0.110.0",
+    "verified": "0.119.0",
+    "era": "stdio-startup-timeout",
+    "mcpProtocolVersions": [
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-03-26",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": false,
+      "portableRootPluginJson": false,
+      "dotMcpJson": false,
+      "streamableHttpMcp": true,
+      "toolTimeoutSec": false,
+      "startupTimeoutSec": true,
+      "enabledToolsFilter": false,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.110.0-0.119.0: error-tolerant MCP child spawn, startup_timeout_sec in config.toml (omits newer tool_timeout_sec & .codex-plugin)."
+  },
+  {
+    "slot": 7,
+    "packageVersion": "0.1.0-rc27",
+    "lineId": "codex-0.100-0.109",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.100.0 <0.110.0",
+    "minimum": "0.100.0",
+    "verified": "0.107.0",
+    "era": "config-toml-mcp-core",
+    "mcpProtocolVersions": [
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2025-03-26",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": false,
+      "portableRootPluginJson": false,
+      "dotMcpJson": false,
+      "streamableHttpMcp": false,
+      "toolTimeoutSec": false,
+      "startupTimeoutSec": false,
+      "enabledToolsFilter": false,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.100.0-0.107.0: core config.toml [mcp_servers.*] (command/args/env only) + AGENTS.md, omits newer timeout/grace keys."
+  },
+  {
+    "slot": 8,
+    "packageVersion": "0.1.0-rc28",
+    "lineId": "codex-0.90-0.99",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.90.0 <0.100.0",
+    "minimum": "0.90.0",
+    "verified": "0.99.0",
+    "era": "stdio-mcp-foundation",
+    "mcpProtocolVersions": [
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2024-11-05",
+    "legacyTextOnly": false,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": false,
+      "portableRootPluginJson": false,
+      "dotMcpJson": false,
+      "streamableHttpMcp": false,
+      "toolTimeoutSec": false,
+      "startupTimeoutSec": false,
+      "enabledToolsFilter": false,
+      "codexMcpCli": true
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.90.0-0.99.0: early 2026 foundation stdio MCP in config.toml (command/args/env only), defaults to MCP 2024-11-05."
+  },
+  {
+    "slot": 9,
+    "packageVersion": "0.1.0-rc29",
+    "lineId": "codex-0.80-0.89",
+    "client": "codex",
+    "versionScheme": "semver",
+    "range": ">=0.80.0 <0.90.0",
+    "minimum": "0.80.0",
+    "verified": "0.89.0",
+    "era": "legacy-stdio-text-only",
+    "mcpProtocolVersions": [
+      "2024-11-05"
+    ],
+    "defaultMcpProtocol": "2024-11-05",
+    "legacyTextOnly": true,
+    "features": {
+      "responsesNamespaceMcp": false,
+      "multiEnvSameNameMcp": false,
+      "optionalStartupGraceMs": false,
+      "scopedMcpIdentifiers": false,
+      "codexPluginDir": false,
+      "portableRootPluginJson": false,
+      "dotMcpJson": false,
+      "streamableHttpMcp": false,
+      "toolTimeoutSec": false,
+      "startupTimeoutSec": false,
+      "enabledToolsFilter": false,
+      "codexMcpCli": false
+    },
+    "platforms": [
+      "linux",
+      "darwin",
+      "win32"
+    ],
+    "notes": "OpenAI Codex 0.80.0-0.89.0 (Jan 2026): legacy stdio MCP 2024-11-05 with strict text-only CallToolResult fallback and minimal config.toml."
+  }
+]

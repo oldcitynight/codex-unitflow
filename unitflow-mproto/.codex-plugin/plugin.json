@@ -1,0 +1,38 @@
+{
+  "name": "unitflow-mproto",
+  "version": "0.1.0-rc1",
+  "description": "Self-contained, evidence-verified multi-role UnitFlow M-Proto workflows for OpenAI Codex CLI & Codex Desktop App with OS-confined sandboxes, monotonic lease fencing, blind-first auditing, certified export, and optional HTTP/HTTPS Web UI Console.",
+  "author": {
+    "name": "UnitFlow Maintainers"
+  },
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "unitflow",
+    "mcp",
+    "sandbox",
+    "bwrap",
+    "workflow",
+    "audit",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "UnitFlow M-Proto",
+    "shortDescription": "Isolated multi-role engineering workflows & unified Web UI companion for Codex.",
+    "longDescription": "Runs repository mutations inside OS-confined sandboxes (bwrap-emptyroot-netns), enforces monotonic lease fencing and independent blind-first auditing, exports certified diffs, and provides an optional secret-key + HttpOnly cookie Web UI backend (Settings strictly 127.0.0.1 loopback-only).",
+    "developerName": "UnitFlow Maintainers",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "logo": "./assets/logo.svg",
+    "defaultPrompt": [
+      "Start a core-unified UnitFlow M-Proto workflow on this repository to plan, implement, independently audit, and export a verified change",
+      "Recover an interrupted UnitFlow M-Proto workflow by workflowId and resume from its pending role offer",
+      "Clean up completed terminal sandboxes safely using unitflow_cleanup while keeping audit trails"
+    ]
+  }
+}

@@ -1,0 +1,293 @@
+name: Release (3-OS Verify + 10-Slot GitHub Release)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*-rc*'
+      - 'v*.*.*-release*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to validate & publish (e.g. v0.1.0-rc1)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Run full 3-OS verification without publishing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  parse-tag:
+    name: Parse & validate release tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      base_version: ${{ steps.meta.outputs.base_version }}
+      channel: ${{ steps.meta.outputs.channel }}
+      rev: ${{ steps.meta.outputs.rev }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+      primary_dist_tag: ${{ steps.meta.outputs.primary_dist_tag }}
+      dry_run: ${{ steps.meta.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Validate tag format & package.json alignment
+        id: meta
+        working-directory: repo
+        shell: bash
+        env:
+          INPUT_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          INPUT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const tag = String(process.env.INPUT_TAG || '').trim();
+          const m = /^v([0-9]+\.[0-9]+\.[0-9]+)-(rc|release)([1-9][0-9]*)$/.exec(tag);
+          if (!m) {
+            console.error(`Invalid UnitFlow release tag: "${tag}". Expected v<MAJOR>.<MINOR>.<PATCH>-(rc|release)<REV> (e.g. v0.1.0-rc1 or v0.1.0-release2).`);
+            process.exit(1);
+          }
+          const [, baseVersion, channel, rev] = m;
+          const version = `${baseVersion}-${channel}${rev}`;
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const pkgVer = String(pkg.version || '');
+          const mode = 'slotted';
+          if (mode === 'single') {
+            if (pkgVer !== version) {
+              console.error(`Version mismatch: tag="${tag}" expects package.json version "${version}", found "${pkgVer}".`);
+              process.exit(1);
+            }
+          } else {
+            const pkgBase = pkgVer.split('-')[0];
+            if (pkgBase !== baseVersion) {
+              console.error(`Base version mismatch: tag="${tag}" expects package.json base "${baseVersion}", found "${pkgVer}".`);
+              process.exit(1);
+            }
+          }
+          const isPrerelease = channel === 'rc' ? 'true' : 'false';
+          const primaryDistTag = channel === 'rc' ? 'next' : 'latest';
+          const dryRun = String(process.env.INPUT_DRY_RUN) === 'true' ? 'true' : 'false';
+          const out = [
+            `tag=${tag}`,
+            `version=${version}`,
+            `base_version=${baseVersion}`,
+            `channel=${channel}`,
+            `rev=${rev}`,
+            `is_prerelease=${isPrerelease}`,
+            `primary_dist_tag=${primaryDistTag}`,
+            `dry_run=${dryRun}`,
+          ].join('\n') + '\n';
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, out);
+          console.log(out);
+          NODE
+
+  verify:
+    name: Verify (${{ matrix.os }})
+    needs: [parse-tag]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Checkout shared unitflow-ui@main resource
+        uses: actions/checkout@v4
+        with:
+          repository: oldcitynight/unitflow-ui
+          ref: main
+          path: unitflow-ui
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - name: Optional fallback checkout of UnitFlowCore@main
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: oldcitynight/UnitFlowCore
+          ref: main
+          path: UnitFlowCore
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - name: Optional fallback checkout of mcp-unitflow@main
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: oldcitynight/mcp-unitflow
+          ref: main
+          path: mcp-unitflow
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve unitflow-core & mcp-unitflow (npm registry with sibling fallback)
+        working-directory: repo
+        shell: bash
+        env:
+          PREFERRED_TAG: ${{ needs.parse-tag.outputs.primary_dist_tag }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { execFileSync } = require('node:child_process');
+          const isWin = process.platform === 'win32';
+          const npmCmd = isWin ? 'npm.cmd' : 'npm';
+          const runNpm = (args, cwd = process.cwd()) =>
+            execFileSync(npmCmd, args, { cwd, stdio: 'inherit', shell: isWin });
+          const tags = [...new Set([process.env.PREFERRED_TAG || 'next', 'next', 'latest'])];
+          let resolved = false;
+          for (const tag of tags) {
+            try {
+              runNpm(['install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `unitflow-core@${tag}`, `mcp-unitflow@${tag}`]);
+              const corePkg = JSON.parse(fs.readFileSync(path.join('node_modules', 'unitflow-core', 'package.json'), 'utf8'));
+              if (corePkg.version && corePkg.version !== '0.0.0-stage') {
+                console.log(`Resolved unitflow-core@${corePkg.version} & mcp-unitflow from npm (${tag}).`);
+                resolved = true;
+                break;
+              }
+            } catch {}
+          }
+          if (!resolved) {
+            const coreDir = path.resolve('..', 'UnitFlowCore');
+            const mcpDir = path.resolve('..', 'mcp-unitflow');
+            if (fs.existsSync(path.join(coreDir, 'package.json')) && fs.existsSync(path.join(mcpDir, 'package.json'))) {
+              console.log('Falling back to sibling UnitFlowCore & mcp-unitflow checkouts.');
+              fs.rmSync('node_modules', { recursive: true, force: true });
+              runNpm(['install', '--no-audit', '--no-fund'], coreDir);
+              resolved = true;
+            }
+          }
+          if (!resolved) {
+            console.error('Could not resolve unitflow-core & mcp-unitflow from npm or sibling checkouts.');
+            process.exit(1);
+          }
+          NODE
+      - name: Pack, check & live-stdio-verify all 10 release slots
+        working-directory: repo
+        shell: bash
+        env:
+          UNITFLOW_UI_DIR: ${{ github.workspace }}/unitflow-ui
+          BASE_VER: ${{ needs.parse-tag.outputs.base_version }}
+          CHANNEL: ${{ needs.parse-tag.outputs.channel }}
+          REV: ${{ needs.parse-tag.outputs.rev }}
+        run: |
+          node scripts/pack-line.mjs --all --base-version "$BASE_VER" --channel "$CHANNEL" --rev "$REV"
+          node scripts/pack-line.mjs --all --check --base-version "$BASE_VER" --channel "$CHANNEL" --rev "$REV"
+          node scripts/verify-cluster.mjs --base-version "$BASE_VER" --channel "$CHANNEL" --rev "$REV"
+
+  publish:
+    name: Publish 10-Slot GitHub Release
+    needs: [parse-tag, verify]
+    if: ${{ needs.parse-tag.outputs.dry_run != 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Checkout shared unitflow-ui@main resource
+        uses: actions/checkout@v4
+        with:
+          repository: oldcitynight/unitflow-ui
+          ref: main
+          path: unitflow-ui
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - name: Optional fallback checkout of UnitFlowCore@main
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: oldcitynight/UnitFlowCore
+          ref: main
+          path: UnitFlowCore
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - name: Optional fallback checkout of mcp-unitflow@main
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: oldcitynight/mcp-unitflow
+          ref: main
+          path: mcp-unitflow
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve unitflow-core & mcp-unitflow (npm registry with sibling fallback)
+        working-directory: repo
+        shell: bash
+        env:
+          PREFERRED_TAG: ${{ needs.parse-tag.outputs.primary_dist_tag }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { execFileSync } = require('node:child_process');
+          const isWin = process.platform === 'win32';
+          const npmCmd = isWin ? 'npm.cmd' : 'npm';
+          const runNpm = (args, cwd = process.cwd()) =>
+            execFileSync(npmCmd, args, { cwd, stdio: 'inherit', shell: isWin });
+          const tags = [...new Set([process.env.PREFERRED_TAG || 'next', 'next', 'latest'])];
+          let resolved = false;
+          for (const tag of tags) {
+            try {
+              runNpm(['install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `unitflow-core@${tag}`, `mcp-unitflow@${tag}`]);
+              const corePkg = JSON.parse(fs.readFileSync(path.join('node_modules', 'unitflow-core', 'package.json'), 'utf8'));
+              if (corePkg.version && corePkg.version !== '0.0.0-stage') {
+                console.log(`Resolved unitflow-core@${corePkg.version} & mcp-unitflow from npm (${tag}).`);
+                resolved = true;
+                break;
+              }
+            } catch {}
+          }
+          if (!resolved) {
+            const coreDir = path.resolve('..', 'UnitFlowCore');
+            const mcpDir = path.resolve('..', 'mcp-unitflow');
+            if (fs.existsSync(path.join(coreDir, 'package.json')) && fs.existsSync(path.join(mcpDir, 'package.json'))) {
+              console.log('Falling back to sibling UnitFlowCore & mcp-unitflow checkouts.');
+              fs.rmSync('node_modules', { recursive: true, force: true });
+              runNpm(['install', '--no-audit', '--no-fund'], coreDir);
+              resolved = true;
+            }
+          }
+          if (!resolved) {
+            console.error('Could not resolve unitflow-core & mcp-unitflow from npm or sibling checkouts.');
+            process.exit(1);
+          }
+          NODE
+      - name: Pack & verify deterministic 10-slot client bundles
+        working-directory: repo
+        shell: bash
+        env:
+          UNITFLOW_UI_DIR: ${{ github.workspace }}/unitflow-ui
+          BASE_VER: ${{ needs.parse-tag.outputs.base_version }}
+          CHANNEL: ${{ needs.parse-tag.outputs.channel }}
+          REV: ${{ needs.parse-tag.outputs.rev }}
+        run: |
+          node scripts/pack-line.mjs --all --base-version "$BASE_VER" --channel "$CHANNEL" --rev "$REV"
+          node scripts/pack-line.mjs --all --check --base-version "$BASE_VER" --channel "$CHANNEL" --rev "$REV"
+          node scripts/verify-cluster.mjs --base-version "$BASE_VER" --channel "$CHANNEL" --rev "$REV"
+      - name: Create or update GitHub Release
+        working-directory: repo
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.parse-tag.outputs.tag }}
+          IS_PRE: ${{ needs.parse-tag.outputs.is_prerelease }}
+        run: |
+          PRE_FLAG=()
+          if [ "$IS_PRE" = "true" ]; then PRE_FLAG+=(--prerelease); fi
+          ASSETS=(dist/lines/*.tgz dist/lines/CODEX-COMPATIBILITY.json dist/lines/SHA256SUMS.json)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --target "${{ github.sha }}" \
+              --title "codex-unitflow $TAG (10 compatibility slots)" \
+              --generate-notes \
+              "${PRE_FLAG[@]}"
+          fi

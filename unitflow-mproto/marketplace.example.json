@@ -1,0 +1,20 @@
+{
+  "name": "unitflow-local-marketplace",
+  "interface": {
+    "displayName": "UnitFlow Local Plugins"
+  },
+  "plugins": [
+    {
+      "name": "unitflow-mproto",
+      "source": {
+        "source": "local",
+        "path": "./client-plugins/codex/unitflow-mproto"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

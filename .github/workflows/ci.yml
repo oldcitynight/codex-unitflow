@@ -1,0 +1,102 @@
+name: CI (3-OS)
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Checkout shared unitflow-ui@main resource
+        uses: actions/checkout@v4
+        with:
+          repository: oldcitynight/unitflow-ui
+          ref: main
+          path: unitflow-ui
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - name: Optional fallback checkout of UnitFlowCore@main
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: oldcitynight/UnitFlowCore
+          ref: main
+          path: UnitFlowCore
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - name: Optional fallback checkout of mcp-unitflow@main
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: oldcitynight/mcp-unitflow
+          ref: main
+          path: mcp-unitflow
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve unitflow-core & mcp-unitflow (npm registry with sibling fallback)
+        working-directory: repo
+        shell: bash
+        env:
+          PREFERRED_TAG: next
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { execFileSync } = require('node:child_process');
+          const isWin = process.platform === 'win32';
+          const npmCmd = isWin ? 'npm.cmd' : 'npm';
+          const runNpm = (args, cwd = process.cwd()) =>
+            execFileSync(npmCmd, args, { cwd, stdio: 'inherit', shell: isWin });
+          const tags = [...new Set([process.env.PREFERRED_TAG || 'next', 'next', 'latest'])];
+          let resolved = false;
+          for (const tag of tags) {
+            try {
+              runNpm(['install', '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `unitflow-core@${tag}`, `mcp-unitflow@${tag}`]);
+              const corePkg = JSON.parse(fs.readFileSync(path.join('node_modules', 'unitflow-core', 'package.json'), 'utf8'));
+              if (corePkg.version && corePkg.version !== '0.0.0-stage') {
+                console.log(`Resolved unitflow-core@${corePkg.version} & mcp-unitflow from npm (${tag}).`);
+                resolved = true;
+                break;
+              }
+            } catch {}
+          }
+          if (!resolved) {
+            const coreDir = path.resolve('..', 'UnitFlowCore');
+            const mcpDir = path.resolve('..', 'mcp-unitflow');
+            if (fs.existsSync(path.join(coreDir, 'package.json')) && fs.existsSync(path.join(mcpDir, 'package.json'))) {
+              console.log('Falling back to sibling UnitFlowCore & mcp-unitflow checkouts.');
+              fs.rmSync('node_modules', { recursive: true, force: true });
+              runNpm(['install', '--no-audit', '--no-fund'], coreDir);
+              resolved = true;
+            }
+          }
+          if (!resolved) {
+            console.error('Could not resolve unitflow-core & mcp-unitflow from npm or sibling checkouts.');
+            process.exit(1);
+          }
+          NODE
+      - name: Pack, check & live-stdio-verify all 10 Codex slots
+        working-directory: repo
+        shell: bash
+        env:
+          UNITFLOW_UI_DIR: ${{ github.workspace }}/unitflow-ui
+        run: |
+          node scripts/pack-line.mjs --all
+          node scripts/pack-line.mjs --all --check
+          node scripts/verify-cluster.mjs

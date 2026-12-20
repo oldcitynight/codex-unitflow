@@ -1,0 +1,20 @@
+# Drop-in snippet for ~/.codex/config.toml (OpenAI Codex CLI & Codex Desktop App)
+# Replace <PLUGIN_DIR> with the absolute path where you placed `unitflow-mproto`.
+#
+# Default mode: pure stdio MCP (zero network ports opened).
+[mcp_servers.unitflow_mproto]
+command = "node"
+args = ["<PLUGIN_DIR>/bin/launch-mcp-unitflow.mjs"]
+startup_timeout_sec = 30
+tool_timeout_sec = 300
+
+[mcp_servers.unitflow_mproto.env]
+UNITFLOW_MPROTO_UI_THEME = "codex"
+# Optional: enable the unified HTTP/HTTPS Web UI companion console on 127.0.0.1:8787
+# (secret-key login -> HttpOnly `uf_ck` cookie cache; Settings strictly 127.0.0.1 loopback-only!)
+# UNITFLOW_MPROTO_CONTROL_PORT = "8787"
+# UNITFLOW_MPROTO_WEB_UI = "1"
+# UNITFLOW_MPROTO_UI_SECRET = "replace-with-strong-secret-key"
+# Optional HTTPS TLS:
+# UNITFLOW_MPROTO_TLS_CERT = "/path/to/cert.pem"
+# UNITFLOW_MPROTO_TLS_KEY = "/path/to/key.pem"

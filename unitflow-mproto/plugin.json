@@ -1,0 +1,11 @@
+{
+  "name": "unitflow-mproto",
+  "displayName": "UnitFlow M-Proto (Codex)",
+  "version": "0.1.0-rc1",
+  "description": "Self-contained Level-2 UnitFlow M-Proto plugin for OpenAI Codex CLI and Codex Desktop App, bundling UnitFlowCore, mcp-unitflow, and unitflow-ui.",
+  "license": "GPL-3.0-only",
+  "logo": "assets/logo.svg",
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "rules": "./AGENTS.md"
+}
